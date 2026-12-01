@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+whitelion.db
+whitelion.db-shm
+whitelion.db-wal
+.env

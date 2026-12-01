@@ -1,0 +1,109 @@
+/* White Lion Dark Luxury Custom Styles */
+
+:root {
+  --wl-bg: #0a0a0a;
+  --wl-surface: #121212;
+  --wl-card: #18181b;
+  --wl-border: #27272a;
+  --wl-bone: #f4f4f0;
+  --wl-muted: #a1a1aa;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #0a0a0a;
+  color: #f4f4f0;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: #0a0a0a;
+  color: #f4f4f0;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: 'Cinzel', 'Playfair Display', Georgia, serif;
+}
+
+.font-serif-editorial {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+/* Crisp Transparent Logo Rendering (zero filters, zero distortion) */
+.wl-logo-clean {
+  object-fit: contain;
+  object-position: center;
+  image-rendering: -webkit-optimize-contrast;
+  user-select: none;
+  pointer-events: none;
+}
+
+.wl-media-sharp {
+  image-rendering: -webkit-optimize-contrast;
+  backface-visibility: hidden;
+}
+
+.wl-card {
+  background: linear-gradient(180deg, rgba(24, 24, 27, 0.96) 0%, rgba(18, 18, 18, 0.98) 100%);
+  border: 1px solid #27272a;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.wl-card:hover {
+  border-color: #3f3f46;
+}
+
+.wl-card-selected {
+  border-color: #f4f4f0 !important;
+  box-shadow: 0 0 0 1px rgba(244, 244, 240, 0.35), 0 12px 30px -10px rgba(0, 0, 0, 0.8);
+}
+
+/* Subtle metallic hairline divider */
+.wl-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #3f3f46, transparent);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0a0a0a;
+}
+::-webkit-scrollbar-thumb {
+  background: #27272a;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3f3f46;
+}
+
+/* Date input dark styling */
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.9);
+  cursor: pointer;
+}
+
+.wl-ticket-divider {
+  border-top: 1px dashed #3f3f46;
+  position: relative;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.25s ease-out forwards;
+}

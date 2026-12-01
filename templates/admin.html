@@ -1,0 +1,467 @@
+{% extends "base.html" %}
+
+{% block title %}Panel Administrativo · White Lion{% endblock %}
+
+{% block body %}
+<div class="min-h-screen flex flex-col lg:flex-row bg-obsidian">
+  <!-- Desktop Sidebar -->
+  <aside class="hidden lg:flex lg:w-64 lg:flex-col border-r border-hairline bg-charcoal shrink-0">
+    <div class="p-5 border-b border-hairline flex flex-col items-center gap-2">
+      <img
+        id="sidebar-logo-preview"
+        src="{{ settings.logo_image or '/static/images/logo-whitelion.png' }}"
+        alt="White Lion"
+        class="h-12 w-auto wl-logo-clean"
+      />
+      <span class="text-[10px] uppercase tracking-[0.22em] text-steel">Panel Barbero</span>
+    </div>
+
+    <nav class="flex-1 p-4 space-y-1.5 text-sm">
+      <button type="button" data-tab="agenda" onclick="switchAdminTab('agenda')" class="admin-nav-btn w-full text-left px-4 py-3 rounded-xl bg-bone text-obsidian font-semibold flex items-center gap-3">
+        <span>📋</span> Tablero En Vivo
+      </button>
+      <button type="button" data-tab="orders" onclick="switchAdminTab('orders')" class="admin-nav-btn w-full text-left px-4 py-3 rounded-xl text-silver hover:bg-slatecard flex items-center gap-3">
+        <span>🛍️</span> Pedidos Productos
+      </button>
+      <button type="button" data-tab="services" onclick="switchAdminTab('services')" class="admin-nav-btn w-full text-left px-4 py-3 rounded-xl text-silver hover:bg-slatecard flex items-center gap-3">
+        <span>💈</span> Servicios
+      </button>
+      <button type="button" data-tab="products" onclick="switchAdminTab('products')" class="admin-nav-btn w-full text-left px-4 py-3 rounded-xl text-silver hover:bg-slatecard flex items-center gap-3">
+        <span>🧴</span> Productos & Stock
+      </button>
+      <button type="button" data-tab="media" onclick="switchAdminTab('media')" class="admin-nav-btn w-full text-left px-4 py-3 rounded-xl text-silver hover:bg-slatecard flex items-center gap-3">
+        <span>🖼️</span> Galería y Multimedia
+      </button>
+      <button type="button" data-tab="settings" onclick="switchAdminTab('settings')" class="admin-nav-btn w-full text-left px-4 py-3 rounded-xl text-silver hover:bg-slatecard flex items-center gap-3">
+        <span>⚙️</span> Configuración
+      </button>
+    </nav>
+
+    <div class="p-4 border-t border-hairline space-y-2">
+      <a href="/" class="block w-full text-center py-2.5 rounded-xl border border-hairline text-xs text-silver hover:text-white">
+        Ver Portal Cliente ↗
+      </a>
+      <button type="button" onclick="logoutAdmin()" class="w-full py-2.5 rounded-xl bg-zinc-900 border border-hairline text-xs text-red-300 hover:border-red-500/50">
+        Cerrar Sesión
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Header Bar -->
+    <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur-xl border-b border-hairline px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <img
+          id="mobile-logo-preview"
+          src="{{ settings.logo_image or '/static/images/logo-whitelion.png' }}"
+          alt="White Lion"
+          class="lg:hidden h-9 w-auto wl-logo-clean"
+        />
+        <div>
+          <h1 class="font-display text-lg sm:text-xl font-bold text-white leading-tight">Gestión White Lion</h1>
+          <p class="text-[11px] text-steel hidden sm:block">Tablero Kanban en vivo, galería multimedia e inventario</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <input
+          id="admin-date-filter"
+          type="date"
+          value="{{ today_str }}"
+          onchange="loadAdminOverview()"
+          class="px-3 py-2 rounded-xl bg-slatecard border border-hairline text-xs sm:text-sm text-bone focus:outline-none focus:border-bone"
+        />
+        <button
+          type="button"
+          onclick="loadAdminOverview()"
+          class="px-3 py-2 rounded-xl border border-hairline bg-slatecard text-xs text-silver hover:text-white"
+          title="Actualizar"
+        >↻</button>
+        <a href="/" class="lg:hidden px-3 py-2 rounded-xl border border-hairline text-xs text-silver">Portal</a>
+        <button type="button" onclick="logoutAdmin()" class="lg:hidden px-3 py-2 rounded-xl border border-hairline text-xs text-red-300">Salir</button>
+      </div>
+    </header>
+
+    <!-- Mobile / Tablet Tab Switcher -->
+    <div class="lg:hidden border-b border-hairline bg-charcoal px-4 py-2 flex items-center gap-1.5 overflow-x-auto">
+      <button type="button" data-tab="agenda" onclick="switchAdminTab('agenda')" class="admin-nav-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-bone text-obsidian whitespace-nowrap">Tablero En Vivo</button>
+      <button type="button" data-tab="orders" onclick="switchAdminTab('orders')" class="admin-nav-btn px-3.5 py-2 rounded-lg text-xs text-silver whitespace-nowrap">Pedidos</button>
+      <button type="button" data-tab="services" onclick="switchAdminTab('services')" class="admin-nav-btn px-3.5 py-2 rounded-lg text-xs text-silver whitespace-nowrap">Servicios</button>
+      <button type="button" data-tab="products" onclick="switchAdminTab('products')" class="admin-nav-btn px-3.5 py-2 rounded-lg text-xs text-silver whitespace-nowrap">Productos</button>
+      <button type="button" data-tab="media" onclick="switchAdminTab('media')" class="admin-nav-btn px-3.5 py-2 rounded-lg text-xs text-silver whitespace-nowrap">Galería</button>
+      <button type="button" data-tab="settings" onclick="switchAdminTab('settings')" class="admin-nav-btn px-3.5 py-2 rounded-lg text-xs text-silver whitespace-nowrap">Configuración</button>
+    </div>
+
+    <div class="p-4 sm:p-6 lg:p-8 space-y-6 max-w-[1440px] w-full mx-auto">
+      <!-- RESUMEN DE CAJA KPI CARDS -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="wl-card rounded-2xl p-4 sm:p-5">
+          <p class="text-[11px] uppercase tracking-wider text-steel">Total Recaudado Hoy</p>
+          <p id="kpi-total-revenue" class="font-display text-xl sm:text-2xl font-bold text-white mt-1">$0 COP</p>
+          <p id="kpi-revenue-split" class="text-[11px] text-silver mt-1">Servicios + Productos</p>
+        </div>
+        <div class="wl-card rounded-2xl p-4 sm:p-5">
+          <p class="text-[11px] uppercase tracking-wider text-steel">Turnos Atendidos</p>
+          <p id="kpi-completed-appts" class="font-display text-xl sm:text-2xl font-bold text-emerald-400 mt-1">0</p>
+          <p id="kpi-pending-appts" class="text-[11px] text-silver mt-1">0 por atender</p>
+        </div>
+        <div class="wl-card rounded-2xl p-4 sm:p-5">
+          <p class="text-[11px] uppercase tracking-wider text-steel">Productos Vendidos</p>
+          <p id="kpi-products-sold" class="font-display text-xl sm:text-2xl font-bold text-white mt-1">0 und</p>
+          <p id="kpi-products-revenue" class="text-[11px] text-silver mt-1">$0 COP</p>
+        </div>
+        <div class="wl-card rounded-2xl p-4 sm:p-5">
+          <p class="text-[11px] uppercase tracking-wider text-steel">WhatsApp Oficial</p>
+          <p id="kpi-whatsapp" class="font-mono text-sm sm:text-base font-bold text-bone mt-2 truncate">--</p>
+          <button type="button" onclick="switchAdminTab('settings')" class="text-[11px] text-silver underline mt-1">Editar número</button>
+        </div>
+      </section>
+
+      <!-- TAB 1: TABLERO KANBAN EN VIVO & BLOQUEOS -->
+      <section id="tab-agenda" class="admin-tab-panel space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-xl font-bold text-white">Tablero Interactivo de Atención</h2>
+            <p id="agenda-date-label" class="text-xs text-steel mt-0.5"></p>
+          </div>
+          <span class="text-[11px] px-3 py-1 rounded-full border border-hairline bg-slatecard text-silver">
+            Flujo: En Espera → En Silla → Completado
+          </span>
+        </div>
+
+        <!-- 3-Column Kanban Board -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+          <!-- Column 1: En Espera -->
+          <div class="rounded-2xl border border-hairline bg-charcoal/80 p-4 space-y-3">
+            <div class="flex items-center justify-between pb-2 border-b border-hairline">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-zinc-300"></span>
+                <h3 class="font-display text-sm font-bold text-white uppercase tracking-wider">En Espera (Enturnados)</h3>
+              </div>
+              <span id="kanban-count-pending" class="px-2.5 py-0.5 rounded-full bg-obsidian border border-hairline text-xs font-bold text-bone">0</span>
+            </div>
+            <div id="kanban-col-pending" class="space-y-3"></div>
+          </div>
+
+          <!-- Column 2: En Silla / Atendiendo Ahora -->
+          <div class="rounded-2xl border border-amber-500/35 bg-charcoal/80 p-4 space-y-3">
+            <div class="flex items-center justify-between pb-2 border-b border-hairline">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+                <h3 class="font-display text-sm font-bold text-amber-200 uppercase tracking-wider">En Silla / Atendiendo</h3>
+              </div>
+              <span id="kanban-count-chair" class="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-xs font-bold text-amber-300">0</span>
+            </div>
+            <div id="kanban-col-chair" class="space-y-3"></div>
+          </div>
+
+          <!-- Column 3: Completados Hoy -->
+          <div class="rounded-2xl border border-emerald-500/35 bg-charcoal/80 p-4 space-y-3">
+            <div class="flex items-center justify-between pb-2 border-b border-hairline">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                <h3 class="font-display text-sm font-bold text-emerald-200 uppercase tracking-wider">Completados Hoy</h3>
+              </div>
+              <span id="kanban-count-done" class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-xs font-bold text-emerald-300">0</span>
+            </div>
+            <div id="kanban-col-done" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <!-- Schedule Blocker & Cancelled Strip -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-5 wl-card rounded-2xl p-5 space-y-4">
+            <div>
+              <h3 class="font-display text-base font-bold text-white">Bloquear Horarios / Descanso</h3>
+              <p class="text-xs text-steel mt-0.5">Evita reservas durante almuerzos o cierres.</p>
+            </div>
+            <form onsubmit="createBlockedSlot(event)" class="space-y-3">
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] text-silver mb-1">Inicio</label>
+                  <input id="block-start" type="time" value="13:00" required class="w-full px-3 py-2 rounded-xl bg-obsidian border border-hairline text-sm text-bone" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-silver mb-1">Fin</label>
+                  <input id="block-end" type="time" value="14:00" required class="w-full px-3 py-2 rounded-xl bg-obsidian border border-hairline text-sm text-bone" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] text-silver mb-1">Motivo</label>
+                <input id="block-reason" type="text" value="Almuerzo / Descanso" required class="w-full px-3 py-2 rounded-xl bg-obsidian border border-hairline text-sm text-bone" />
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-bone text-obsidian font-bold text-xs uppercase tracking-wider hover:bg-white">
+                Bloquear Horario
+              </button>
+            </form>
+            <div class="wl-divider"></div>
+            <div id="blocked-slots-list" class="space-y-2 text-xs"></div>
+          </div>
+
+          <div class="lg:col-span-7 wl-card rounded-2xl p-5 space-y-3">
+            <h3 class="font-display text-base font-bold text-white">Turnos Cancelados del Día</h3>
+            <div id="kanban-col-cancelled" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: PEDIDOS DE PRODUCTOS -->
+      <section id="tab-orders" class="admin-tab-panel hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-display text-lg font-bold text-white">Pedidos de Productos & Accesorios</h2>
+          <span class="text-xs text-steel">Últimos 50 pedidos</span>
+        </div>
+        <div id="orders-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- TAB 3: GESTIÓN DE SERVICIOS -->
+      <section id="tab-services" class="admin-tab-panel hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-lg font-bold text-white">Catálogo de Servicios</h2>
+            <p class="text-xs text-steel">Crea, edita precios en COP, duraciones o asigna fotos.</p>
+          </div>
+          <button
+            type="button"
+            onclick="openServiceModal()"
+            class="self-start px-4 py-2.5 rounded-xl bg-bone text-obsidian font-bold text-xs uppercase tracking-wider hover:bg-white"
+          >
+            + Nuevo Servicio
+          </button>
+        </div>
+        <div id="admin-services-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- TAB 4: PRODUCTOS E INVENTARIO -->
+      <section id="tab-products" class="admin-tab-panel hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-lg font-bold text-white">Productos & Stock</h2>
+            <p class="text-xs text-steel">Controla inventario disponible, precios y fotos en tienda.</p>
+          </div>
+          <button
+            type="button"
+            onclick="openProductModal()"
+            class="self-start px-4 py-2.5 rounded-xl bg-bone text-obsidian font-bold text-xs uppercase tracking-wider hover:bg-white"
+          >
+            + Nuevo Producto
+          </button>
+        </div>
+        <div id="admin-products-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- TAB 5: GALERÍA Y MULTIMEDIA -->
+      <section id="tab-media" class="admin-tab-panel hidden space-y-6">
+        <div class="wl-card rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h2 class="font-display text-xl font-bold text-white">Galería y Multimedia</h2>
+              <p class="text-xs sm:text-sm text-steel mt-0.5">
+                Sube nuevas fotos desde tu celular o PC y asígnalas con un clic al Logo, Hero, Servicios o Productos.
+              </p>
+            </div>
+            <form onsubmit="uploadMediaImage(event)" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+              <input
+                id="media-upload-input"
+                type="file"
+                accept="image/*"
+                required
+                class="text-xs text-silver file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border file:border-hairline file:bg-obsidian file:text-bone file:font-semibold hover:file:border-white cursor-pointer"
+              />
+              <button
+                id="media-upload-btn"
+                type="submit"
+                class="px-5 py-2.5 rounded-xl bg-bone text-obsidian font-bold text-xs uppercase tracking-wider hover:bg-white whitespace-nowrap"
+              >
+                Subir Imagen
+              </button>
+            </form>
+          </div>
+
+          <!-- Current Assigned Site Slots -->
+          <div class="pt-3 border-t border-hairline">
+            <p class="text-xs uppercase tracking-wider text-silver mb-3">Imágenes activas en la portada</p>
+            <div id="media-slots-summary" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"></div>
+          </div>
+        </div>
+
+        <!-- All Available Images Grid -->
+        <div class="space-y-3">
+          <h3 class="font-display text-base font-bold text-white">Biblioteca de Imágenes</h3>
+          <div id="media-gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- TAB 6: CONFIGURACIÓN -->
+      <section id="tab-settings" class="admin-tab-panel hidden max-w-2xl">
+        <div class="wl-card rounded-2xl p-6 space-y-5">
+          <div>
+            <h2 class="font-display text-lg font-bold text-white">Configuración de Barbería & WhatsApp</h2>
+            <p class="text-xs text-steel mt-0.5">Define el número oficial al que llegarán las confirmaciones gratuitas por WhatsApp.</p>
+          </div>
+
+          <form onsubmit="saveSettings(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs text-silver mb-1">WhatsApp Oficial (ej. 573000000000)</label>
+                <input id="set-whatsapp" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-sm text-bone" />
+              </div>
+              <div>
+                <label class="block text-xs text-silver mb-1">Nombre del Negocio</label>
+                <input id="set-shop-name" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-sm text-bone" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs text-silver mb-1">Ubicación / Subtítulo de Sede</label>
+              <input id="set-shop-address" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-sm text-bone" />
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs text-silver mb-1">Apertura</label>
+                <input id="set-open-hour" type="time" required class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-sm text-bone" />
+              </div>
+              <div>
+                <label class="block text-xs text-silver mb-1">Cierre</label>
+                <input id="set-close-hour" type="time" required class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-sm text-bone" />
+              </div>
+              <div>
+                <label class="block text-xs text-silver mb-1">Intervalo (min)</label>
+                <select id="set-step" class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-hairline text-sm text-bone">
+                  <option value="15">15 min</option>
+                  <option value="30">30 min</option>
+                  <option value="45">45 min</option>
+                  <option value="60">60 min</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs text-silver mb-1">Cambiar PIN Administrativo (dejar vacío para mantener el actual)</label>
+              <input id="set-new-pin" type="password" inputmode="numeric" minlength="4" maxlength="12" placeholder="Nuevo PIN (mínimo 4 dígitos)" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-sm text-bone" />
+            </div>
+
+            <button type="submit" class="px-6 py-3 rounded-xl bg-bone text-obsidian font-bold text-xs uppercase tracking-[0.14em] hover:bg-white">
+              Guardar Configuración
+            </button>
+          </form>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: SERVICE CREATE / EDIT -->
+<div id="service-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+  <div onclick="closeServiceModal()" class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+  <div class="relative w-full max-w-md bg-slatecard border border-hairline rounded-2xl p-6 space-y-4 max-h-[92vh] overflow-y-auto">
+    <div class="flex items-center justify-between">
+      <h3 id="service-modal-title" class="font-display text-lg font-bold text-white">Servicio</h3>
+      <button type="button" onclick="closeServiceModal()" class="text-silver hover:text-white">✕</button>
+    </div>
+    <form onsubmit="saveService(event)" class="space-y-3">
+      <input type="hidden" id="svc-id" />
+      <div>
+        <label class="block text-xs text-silver mb-1">Nombre del servicio</label>
+        <input id="svc-name" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-sm text-bone" />
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs text-silver mb-1">Precio (COP)</label>
+          <input id="svc-price" type="number" min="1000" step="500" required class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-sm text-bone" />
+        </div>
+        <div>
+          <label class="block text-xs text-silver mb-1">Duración (min)</label>
+          <input id="svc-duration" type="number" min="10" max="240" step="5" required class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-sm text-bone" />
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs text-silver mb-1">Categoría</label>
+          <select id="svc-category" class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-hairline text-sm text-bone">
+            <option value="Cortes y Estilos">Cortes y Estilos</option>
+            <option value="Barba y Afeitado">Barba y Afeitado</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-silver mb-1">Imagen</label>
+          <select id="svc-image" class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-hairline text-sm text-bone"></select>
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs text-silver mb-1">Descripción</label>
+        <textarea id="svc-desc" rows="2" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-sm text-bone"></textarea>
+      </div>
+      <label class="flex items-center gap-2 text-xs text-silver cursor-pointer">
+        <input id="svc-active" type="checkbox" checked class="w-4 h-4 accent-white" />
+        Servicio visible para clientes
+      </label>
+      <button type="submit" class="w-full py-3 rounded-xl bg-bone text-obsidian font-bold text-xs uppercase tracking-wider hover:bg-white">
+        Guardar Servicio
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: PRODUCT CREATE / EDIT -->
+<div id="product-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+  <div onclick="closeProductModal()" class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+  <div class="relative w-full max-w-md bg-slatecard border border-hairline rounded-2xl p-6 space-y-4 max-h-[92vh] overflow-y-auto">
+    <div class="flex items-center justify-between">
+      <h3 id="product-modal-title" class="font-display text-lg font-bold text-white">Producto</h3>
+      <button type="button" onclick="closeProductModal()" class="text-silver hover:text-white">✕</button>
+    </div>
+    <form onsubmit="saveProduct(event)" class="space-y-3">
+      <input type="hidden" id="prod-id" />
+      <div>
+        <label class="block text-xs text-silver mb-1">Nombre del producto</label>
+        <input id="prod-name" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-sm text-bone" />
+      </div>
+      <div>
+        <label class="block text-xs text-silver mb-1">Subtítulo / Beneficios</label>
+        <input id="prod-subtitle" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-sm text-bone" />
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs text-silver mb-1">Precio (COP)</label>
+          <input id="prod-price" type="number" min="1000" step="500" required class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-sm text-bone" />
+        </div>
+        <div>
+          <label class="block text-xs text-silver mb-1">Stock disponible</label>
+          <input id="prod-stock" type="number" min="0" required class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-sm text-bone" />
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs text-silver mb-1">Categoría</label>
+          <select id="prod-category" class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-hairline text-sm text-bone">
+            <option value="Productos Capilares">Productos Capilares</option>
+            <option value="Gorras y Accesorios">Gorras y Accesorios</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-silver mb-1">Imagen</label>
+          <select id="prod-image" class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-hairline text-sm text-bone"></select>
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs text-silver mb-1">Descripción</label>
+        <textarea id="prod-desc" rows="2" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-sm text-bone"></textarea>
+      </div>
+      <label class="flex items-center gap-2 text-xs text-silver cursor-pointer">
+        <input id="prod-active" type="checkbox" checked class="w-4 h-4 accent-white" />
+        Producto visible en tienda
+      </label>
+      <button type="submit" class="w-full py-3 rounded-xl bg-bone text-obsidian font-bold text-xs uppercase tracking-wider hover:bg-white">
+        Guardar Producto
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/admin.js"></script>
+{% endblock %}

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>{% block title %}{{ settings.shop_name or 'White Lion' }} · Barbería & Cuidado Masculino{% endblock %}</title>
+
+  <!-- Google Fonts: Cinzel, Playfair Display & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0A0A0A',
+            charcoal: '#121212',
+            slatecard: '#18181B',
+            hairline: '#27272A',
+            bone: '#F4F4F0',
+            steel: '#A1A1AA',
+            silver: '#D4D4D8',
+          },
+          fontFamily: {
+            display: ['Cinzel', 'Playfair Display', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <link rel="stylesheet" href="/static/css/whitelion.css" />
+  {% block head %}{% endblock %}
+</head>
+<body class="bg-obsidian text-bone min-h-screen flex flex-col selection:bg-bone selection:text-obsidian">
+  {% block body %}{% endblock %}
+
+  <!-- Global Toast Container -->
+  <div
+    id="toast-container"
+    class="fixed top-4 right-4 z-[90] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"
+  ></div>
+
+  <script>
+    window.showToast = function (message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-zinc-900 border-emerald-500/60 text-bone',
+        error: 'bg-zinc-900 border-red-500/70 text-red-100',
+        info: 'bg-zinc-900 border-zinc-600 text-bone',
+      };
+      el.className = `pointer-events-auto border px-4 py-3 rounded-xl shadow-2xl text-sm flex items-start gap-2.5 backdrop-blur-md animate-fade-in-up ${colors[type] || colors.info}`;
+      const icon = type === 'success' ? '✓' : type === 'error' ? '!' : '◆';
+      el.innerHTML = `<span class="font-bold text-xs mt-0.5 px-1.5 py-0.5 rounded bg-white/10">${icon}</span><span class="leading-snug">${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3800);
+    };
+
+    window.formatCOP = function (value) {
+      return '$' + Number(value || 0).toLocaleString('es-CO') + ' COP';
+    };
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

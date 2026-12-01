@@ -1,0 +1,840 @@
+{% extends "base.html" %}
+
+{% block body %}
+<!-- Desktop / Tablet Top Navbar -->
+<header class="sticky top-0 z-40 bg-obsidian/95 backdrop-blur-xl border-b border-hairline">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 md:h-20 flex items-center justify-between gap-4">
+    <!-- Brand Logo -->
+    <a href="#inicio" class="flex items-center gap-3.5 shrink-0 group">
+      <img
+        src="{{ settings.logo_image or '/static/images/logo-whitelion.png' }}"
+        alt="White Lion Logo"
+        class="h-10 sm:h-12 w-auto wl-logo-clean transition-opacity duration-200 group-hover:opacity-90"
+      />
+      <span class="hidden lg:inline-block h-6 w-px bg-hairline"></span>
+      <span class="hidden lg:inline-block text-[10px] uppercase tracking-[0.24em] text-steel">Barbería & Care</span>
+    </a>
+
+    <!-- Desktop Navigation -->
+    <nav class="hidden md:flex items-center gap-7 text-xs uppercase tracking-[0.18em] text-silver">
+      <a href="#inicio" class="hover:text-white transition-colors">Inicio</a>
+      <a href="#catalogo" class="hover:text-white transition-colors">Catálogo Visual</a>
+      <a href="#reservar" class="hover:text-white transition-colors">Reservar Turno</a>
+      <button
+        type="button"
+        onclick="openLookupModal()"
+        class="hover:text-white transition-colors uppercase tracking-[0.18em]"
+      >
+        Mi Turno
+      </button>
+    </nav>
+
+    <!-- Actions -->
+    <div class="flex items-center gap-2.5 sm:gap-3">
+      <button
+        type="button"
+        onclick="openLookupModal()"
+        class="md:hidden inline-flex items-center justify-center px-3 py-2 rounded-lg border border-hairline bg-slatecard text-xs font-medium text-silver hover:text-white"
+      >
+        Consultar
+      </button>
+
+      <button
+        type="button"
+        onclick="toggleCartDrawer(true)"
+        class="relative inline-flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl border border-hairline bg-slatecard hover:border-bone/50 text-xs sm:text-sm font-medium text-bone transition-all"
+      >
+        <svg class="w-4 h-4 text-bone" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+        </svg>
+        <span class="hidden sm:inline">Pedido</span>
+        <span
+          id="cart-badge-header"
+          class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-bone text-obsidian text-[11px] font-bold"
+        >0</span>
+      </button>
+
+      <a
+        href="/admin"
+        class="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-hairline text-xs uppercase tracking-[0.14em] text-steel hover:text-white hover:border-zinc-500 transition-colors"
+      >
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+        Admin
+      </a>
+    </div>
+  </div>
+</header>
+
+<main class="flex-1 pb-24 md:pb-12">
+  <!-- HERO SECTION -->
+  <section id="inicio" class="relative overflow-hidden border-b border-hairline bg-obsidian">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 lg:py-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <!-- Editorial Copy -->
+        <div class="lg:col-span-6 space-y-6 text-center lg:text-left">
+          <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-hairline bg-slatecard/80 text-[11px] uppercase tracking-[0.25em] text-silver">
+            <span class="w-1.5 h-1.5 rounded-full bg-bone"></span>
+            Tradición · Disciplina · Estilo
+          </div>
+
+          <h1 class="font-display text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-[1.08]">
+            CUIDA TU <span class="text-bone/90 font-serif-editorial italic font-normal">Esencia</span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-silver max-w-xl mx-auto lg:mx-0 leading-relaxed">
+            <strong class="text-white font-medium">Más que cuidado, es actitud.</strong>
+            Vive el ritual clásico de barbería con navaja, precisión milimétrica y nuestra línea exclusiva de cuidado masculino White Lion.
+          </p>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3.5 pt-2">
+            <a
+              href="#reservar"
+              class="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-xl bg-bone text-obsidian font-semibold text-sm uppercase tracking-[0.12em] hover:bg-white transition-all shadow-lg shadow-white/5"
+            >
+              Agendar Turno
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+              </svg>
+            </a>
+            <a
+              href="#catalogo"
+              class="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl border border-hairline bg-slatecard hover:border-zinc-500 text-bone font-medium text-sm uppercase tracking-[0.12em] transition-all"
+            >
+              Ver Catálogo Visual
+            </a>
+          </div>
+
+          <!-- Quick Trust Metrics -->
+          <div class="grid grid-cols-3 gap-3 pt-4 border-t border-hairline/80 max-w-lg mx-auto lg:mx-0">
+            <div>
+              <p class="font-display text-lg sm:text-xl font-bold text-white">100%</p>
+              <p class="text-[11px] uppercase tracking-wider text-steel">Ritual Clásico</p>
+            </div>
+            <div>
+              <p class="font-display text-lg sm:text-xl font-bold text-white">WL-Code</p>
+              <p class="text-[11px] uppercase tracking-wider text-steel">Turno Instantáneo</p>
+            </div>
+            <div>
+              <p class="font-display text-lg sm:text-xl font-bold text-white">WhatsApp</p>
+              <p class="text-[11px] uppercase tracking-wider text-steel">Confirmación Directa</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero Visual: Sharp Full-Resolution Photo -->
+        <div class="lg:col-span-6">
+          <div class="relative rounded-2xl overflow-hidden border border-hairline bg-charcoal shadow-2xl">
+            <div class="aspect-square sm:aspect-[4/3] w-full overflow-hidden">
+              <img
+                src="{{ settings.hero_image or '/static/images/navaja.jpeg' }}"
+                alt="White Lion - Tradición, Disciplina y Estilo"
+                class="w-full h-full object-cover object-center wl-media-sharp"
+              />
+            </div>
+            <div class="absolute inset-0 bg-gradient-to-t from-obsidian/85 via-transparent to-transparent pointer-events-none"></div>
+            <div class="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-4">
+              <div>
+                <p class="text-[10px] uppercase tracking-[0.26em] text-silver">Barbería Premium</p>
+                <p class="font-display text-sm sm:text-base text-white tracking-wide">Ritual de Navaja & Precisión</p>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-obsidian/85 border border-hairline text-[11px] text-bone backdrop-blur-md">
+                {{ settings.open_hour }} – {{ settings.close_hour }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATÁLOGO VISUAL INTERACTIVO (CORTES, BARBA, PRODUCTOS, GORRAS) -->
+  <section id="catalogo" class="py-12 sm:py-16 border-b border-hairline bg-obsidian">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+      <!-- Header & Search -->
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+        <div>
+          <p class="text-[11px] uppercase tracking-[0.25em] text-steel mb-2">Experiencia Visual White Lion</p>
+          <h2 class="font-display text-2xl sm:text-4xl font-bold text-white tracking-tight">
+            Catálogo Visual Interactivo
+          </h2>
+          <p class="text-sm sm:text-base text-silver mt-1.5 max-w-2xl">
+            Explora nuestros cortes, rituales de barba, fórmulas capilares y accesorios. Reserva un estilo o agrégalo a tu pedido en un toque.
+          </p>
+        </div>
+
+        <div class="relative w-full lg:w-72">
+          <svg class="w-4 h-4 text-steel absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input
+            id="catalog-search"
+            type="search"
+            oninput="filterVisualCatalog()"
+            placeholder="Buscar corte, barba, cera, gorra..."
+            class="w-full pl-10 pr-4 py-3 rounded-xl bg-slatecard border border-hairline text-sm text-bone placeholder:text-zinc-500 focus:outline-none focus:border-bone"
+          />
+        </div>
+      </div>
+
+      <!-- 4 Interactive Category Filters + Todos -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-1">
+        <button
+          type="button"
+          data-cat="Todos"
+          onclick="setCatalogCategory('Todos')"
+          class="catalog-tab px-4 py-2.5 rounded-xl text-xs font-semibold bg-bone text-obsidian whitespace-nowrap transition-colors"
+        >
+          Todos
+        </button>
+        <button
+          type="button"
+          data-cat="Cortes y Estilos"
+          onclick="setCatalogCategory('Cortes y Estilos')"
+          class="catalog-tab px-4 py-2.5 rounded-xl text-xs font-medium border border-hairline bg-slatecard text-silver hover:text-white whitespace-nowrap transition-colors"
+        >
+          Cortes y Estilos
+        </button>
+        <button
+          type="button"
+          data-cat="Barba y Afeitado"
+          onclick="setCatalogCategory('Barba y Afeitado')"
+          class="catalog-tab px-4 py-2.5 rounded-xl text-xs font-medium border border-hairline bg-slatecard text-silver hover:text-white whitespace-nowrap transition-colors"
+        >
+          Barba y Afeitado
+        </button>
+        <button
+          type="button"
+          data-cat="Productos Capilares"
+          onclick="setCatalogCategory('Productos Capilares')"
+          class="catalog-tab px-4 py-2.5 rounded-xl text-xs font-medium border border-hairline bg-slatecard text-silver hover:text-white whitespace-nowrap transition-colors"
+        >
+          Productos Capilares
+        </button>
+        <button
+          type="button"
+          data-cat="Gorras y Accesorios"
+          onclick="setCatalogCategory('Gorras y Accesorios')"
+          class="catalog-tab px-4 py-2.5 rounded-xl text-xs font-medium border border-hairline bg-slatecard text-silver hover:text-white whitespace-nowrap transition-colors"
+        >
+          Gorras y Accesorios
+        </button>
+      </div>
+
+      <!-- Editorial Line Banners (Sharp Native Proportions) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <button
+          type="button"
+          onclick="setCatalogCategory('Cortes y Estilos')"
+          class="relative rounded-2xl overflow-hidden border border-hairline bg-slatecard text-left group"
+        >
+          <div class="aspect-[16/10] w-full overflow-hidden">
+            <img
+              src="{{ settings.services_banner_image or '/static/images/navaja.jpeg' }}"
+              alt="Cortes y Barba White Lion"
+              class="w-full h-full object-cover object-center wl-media-sharp"
+            />
+          </div>
+          <div class="absolute inset-0 bg-gradient-to-t from-obsidian/90 via-obsidian/20 to-transparent"></div>
+          <div class="absolute bottom-3.5 left-4 right-4 flex items-end justify-between">
+            <div>
+              <span class="text-[10px] uppercase tracking-[0.2em] text-silver">Barbería Clásica</span>
+              <h3 class="font-display text-base font-bold text-white">Cortes & Navaja</h3>
+            </div>
+            <span class="text-[11px] px-2.5 py-1 rounded-lg bg-bone/95 text-obsidian font-semibold">Ver →</span>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onclick="setCatalogCategory('Productos Capilares')"
+          class="relative rounded-2xl overflow-hidden border border-hairline bg-slatecard text-left group"
+        >
+          <div class="aspect-[16/10] w-full overflow-hidden">
+            <img
+              src="{{ settings.products_banner_image or '/static/images/productos.jpeg' }}"
+              alt="Línea Capilar White Lion"
+              class="w-full h-full object-cover object-center wl-media-sharp"
+            />
+          </div>
+          <div class="absolute inset-0 bg-gradient-to-t from-obsidian/90 via-obsidian/20 to-transparent"></div>
+          <div class="absolute bottom-3.5 left-4 right-4 flex items-end justify-between">
+            <div>
+              <span class="text-[10px] uppercase tracking-[0.2em] text-silver">Línea Capilar & Afeitado</span>
+              <h3 class="font-display text-base font-bold text-white">Cuida tu Esencia</h3>
+            </div>
+            <span class="text-[11px] px-2.5 py-1 rounded-lg bg-bone/95 text-obsidian font-semibold">Ver →</span>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onclick="setCatalogCategory('Gorras y Accesorios')"
+          class="relative rounded-2xl overflow-hidden border border-hairline bg-slatecard text-left group"
+        >
+          <div class="aspect-[16/10] w-full overflow-hidden">
+            <img
+              src="{{ settings.accessories_banner_image or '/static/images/gorras.jpeg' }}"
+              alt="Gorras White Lion"
+              class="w-full h-full object-cover object-center wl-media-sharp"
+            />
+          </div>
+          <div class="absolute inset-0 bg-gradient-to-t from-obsidian/90 via-obsidian/20 to-transparent"></div>
+          <div class="absolute bottom-3.5 left-4 right-4 flex items-end justify-between">
+            <div>
+              <span class="text-[10px] uppercase tracking-[0.2em] text-silver">Edición Limitada</span>
+              <h3 class="font-display text-base font-bold text-white">Gorras White Lion</h3>
+            </div>
+            <span class="text-[11px] px-2.5 py-1 rounded-lg bg-bone/95 text-obsidian font-semibold">Ver →</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Unified Interactive Visual Grid (Services + Products) -->
+      <div id="visual-catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Service Visual Cards -->
+        {% for svc in services %}
+        <article
+          class="catalog-item wl-card rounded-2xl overflow-hidden flex flex-col"
+          data-item-type="service"
+          data-service-id="{{ svc.id }}"
+          data-category="{{ svc.category }}"
+          data-search="{{ (svc.name ~ ' ' ~ svc.description ~ ' ' ~ svc.category) | lower }}"
+        >
+          <div class="relative aspect-[4/3] bg-charcoal overflow-hidden border-b border-hairline">
+            <img
+              src="{{ svc.image_url or settings.services_banner_image or '/static/images/navaja.jpeg' }}"
+              alt="{{ svc.name }}"
+              class="w-full h-full object-cover object-center wl-media-sharp"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-obsidian/70 via-transparent to-transparent pointer-events-none"></div>
+            <div class="absolute top-3 left-3">
+              <span class="px-2.5 py-1 rounded-full text-[10px] uppercase tracking-wider bg-obsidian/90 border border-hairline text-silver">
+                {{ svc.category }}
+              </span>
+            </div>
+            <div class="absolute top-3 right-3">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-obsidian/90 border border-hairline text-bone">
+                {{ svc.duration_min }} min
+              </span>
+            </div>
+          </div>
+
+          <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+            <div class="space-y-1.5">
+              <h3 class="font-display text-lg font-bold text-white leading-snug">{{ svc.name }}</h3>
+              <p class="text-xs sm:text-sm text-steel leading-relaxed">{{ svc.description }}</p>
+            </div>
+
+            <div class="pt-3 border-t border-hairline flex items-center justify-between gap-3">
+              <span class="text-lg font-bold text-white">{{ svc.price_cop | cop }}</span>
+              <button
+                type="button"
+                onclick="reserveStyleFromCatalog({{ svc.id }})"
+                class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-bone text-obsidian text-xs font-bold uppercase tracking-wider hover:bg-white transition-all"
+              >
+                Reservar este estilo
+              </button>
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+
+        <!-- Product Visual Cards -->
+        {% for prod in products %}
+        <article
+          class="catalog-item product-card wl-card rounded-2xl overflow-hidden flex flex-col"
+          data-item-type="product"
+          data-product-id="{{ prod.id }}"
+          data-category="{{ prod.category }}"
+          data-search="{{ (prod.name ~ ' ' ~ prod.subtitle ~ ' ' ~ prod.description ~ ' ' ~ prod.category) | lower }}"
+        >
+          <div class="relative aspect-[4/3] bg-charcoal overflow-hidden border-b border-hairline">
+            <img
+              src="{{ prod.image_url }}"
+              alt="{{ prod.name }}"
+              class="w-full h-full object-cover object-center wl-media-sharp"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-obsidian/70 via-transparent to-transparent pointer-events-none"></div>
+            <div class="absolute top-3 left-3">
+              <span class="px-2.5 py-1 rounded-full text-[10px] uppercase tracking-wider bg-obsidian/90 border border-hairline text-silver">
+                {{ prod.category }}
+              </span>
+            </div>
+            <div class="absolute top-3 right-3">
+              {% if prod.stock > 5 %}
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-medium bg-emerald-950/95 border border-emerald-700/50 text-emerald-300">
+                Stock: {{ prod.stock }}
+              </span>
+              {% elif prod.stock > 0 %}
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-medium bg-amber-950/95 border border-amber-700/50 text-amber-300">
+                Últimas {{ prod.stock }}
+              </span>
+              {% else %}
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-medium bg-red-950/95 border border-red-700/50 text-red-300">
+                Agotado
+              </span>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+            <div class="space-y-1.5">
+              <h3 class="font-display text-lg font-bold text-white leading-snug">{{ prod.name }}</h3>
+              {% if prod.subtitle %}
+              <p class="text-[11px] uppercase tracking-[0.12em] text-bone/80">{{ prod.subtitle }}</p>
+              {% endif %}
+              <p class="text-xs sm:text-sm text-steel leading-relaxed pt-0.5">{{ prod.description }}</p>
+            </div>
+
+            <div class="pt-3 border-t border-hairline flex items-center justify-between gap-3">
+              <span class="text-lg font-bold text-white">{{ prod.price_cop | cop }}</span>
+              <button
+                type="button"
+                onclick="addToCart({{ prod.id }}, true)"
+                {% if prod.stock <= 0 %}disabled{% endif %}
+                class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-bone text-obsidian text-xs font-bold uppercase tracking-wider hover:bg-white transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                Agregar al pedido
+              </button>
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+
+      <div id="catalog-empty" class="hidden text-center py-12 wl-card rounded-2xl">
+        <p class="text-silver text-sm">No encontramos estilos ni productos con ese filtro.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESERVA INTELIGENTE DE TURNOS -->
+  <section id="reservar" class="py-12 sm:py-16 bg-charcoal/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Section Header -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+          <p class="text-[11px] uppercase tracking-[0.25em] text-steel mb-2">Agenda Inteligente</p>
+          <h2 class="font-display text-2xl sm:text-4xl font-bold text-white tracking-tight">
+            Reserva tu Turno
+          </h2>
+          <p class="text-sm sm:text-base text-silver mt-1.5 max-w-2xl">
+            Elige tu servicio, selecciona el horario disponible y genera tu código de turno único para confirmar por WhatsApp.
+          </p>
+        </div>
+        <button
+          type="button"
+          onclick="openLookupModal()"
+          class="self-start md:self-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-hairline bg-slatecard hover:border-zinc-500 text-xs uppercase tracking-wider text-bone transition-colors"
+        >
+          <svg class="w-4 h-4 text-silver" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          ¿Ya tienes código WL? Consúltalo
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <!-- Step 1: Services Selection -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs uppercase tracking-[0.2em] text-bone font-semibold flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-bone text-obsidian inline-flex items-center justify-center text-xs font-bold">1</span>
+              Elige tu Servicio
+            </h3>
+            <span class="text-xs text-steel">{{ services|length }} servicios</span>
+          </div>
+
+          <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            {% for svc in services %}
+            <button
+              type="button"
+              data-service-id="{{ svc.id }}"
+              onclick="selectService({{ svc.id }})"
+              class="service-card wl-card text-left p-4 sm:p-5 rounded-2xl flex flex-col justify-between gap-3 cursor-pointer"
+            >
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] uppercase tracking-[0.16em] px-2.5 py-0.5 rounded-full border border-hairline bg-obsidian text-silver">
+                    {{ svc.category }}
+                  </span>
+                  <span class="text-xs text-steel flex items-center gap-1">
+                    {{ svc.duration_min }} min
+                  </span>
+                </div>
+                <h4 class="font-display text-base sm:text-lg font-semibold text-white leading-snug">
+                  {{ svc.name }}
+                </h4>
+                <p class="text-xs sm:text-sm text-steel leading-relaxed">
+                  {{ svc.description }}
+                </p>
+              </div>
+              <div class="pt-3 border-t border-hairline/80 flex items-center justify-between">
+                <span class="text-base font-bold text-bone">{{ svc.price_cop | cop }}</span>
+                <span class="service-select-label text-[11px] uppercase tracking-wider text-silver font-medium">
+                  Seleccionar →
+                </span>
+              </div>
+            </button>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Step 2 & 3: Date, Available Slots & Quick Form -->
+        <div class="lg:col-span-5 wl-card rounded-2xl p-5 sm:p-6 space-y-6 lg:sticky lg:top-24">
+          <div class="p-3.5 rounded-xl bg-obsidian border border-hairline flex items-center justify-between gap-3">
+            <div>
+              <p class="text-[10px] uppercase tracking-[0.18em] text-steel">Servicio seleccionado</p>
+              <p id="selected-service-summary" class="text-sm font-semibold text-white mt-0.5">
+                Selecciona un servicio
+              </p>
+            </div>
+            <div class="text-right shrink-0">
+              <p id="selected-service-price" class="text-sm font-bold text-bone">--</p>
+              <p id="selected-service-duration" class="text-[11px] text-steel">-- min</p>
+            </div>
+          </div>
+
+          <!-- Step 2: Date & Time Slots -->
+          <div class="space-y-3">
+            <h3 class="text-xs uppercase tracking-[0.2em] text-bone font-semibold flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-bone text-obsidian inline-flex items-center justify-center text-xs font-bold">2</span>
+              Fecha y Hora Disponible
+            </h3>
+
+            <div>
+              <label for="booking-date" class="block text-xs text-silver mb-1.5">Fecha de tu cita</label>
+              <input
+                id="booking-date"
+                type="date"
+                value="{{ today_str }}"
+                min="{{ today_str }}"
+                onchange="loadAvailableSlots()"
+                class="w-full px-4 py-3 rounded-xl bg-obsidian border border-hairline text-bone text-sm focus:outline-none focus:border-bone"
+              />
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs text-silver">Horarios disponibles</span>
+                <span id="slots-count-label" class="text-[11px] text-steel"></span>
+              </div>
+
+              <div id="slots-grid" class="grid grid-cols-3 gap-2"></div>
+
+              <div
+                id="next-day-suggestion"
+                class="hidden mt-3 p-3.5 rounded-xl border border-amber-500/40 bg-amber-500/10 text-xs space-y-2"
+              >
+                <p class="text-amber-200 font-medium leading-relaxed" id="next-day-text"></p>
+                <button
+                  type="button"
+                  id="next-day-btn"
+                  class="w-full py-2.5 px-3 rounded-lg bg-bone text-obsidian font-semibold text-xs uppercase tracking-wider hover:bg-white transition-colors"
+                >
+                  Ir al próximo día disponible
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="wl-divider"></div>
+
+          <!-- Step 3: Customer Info -->
+          <form id="booking-form" onsubmit="submitBooking(event)" class="space-y-3.5">
+            <h3 class="text-xs uppercase tracking-[0.2em] text-bone font-semibold flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-bone text-obsidian inline-flex items-center justify-center text-xs font-bold">3</span>
+              Tus Datos de Reserva
+            </h3>
+
+            <div>
+              <label for="booking-name" class="block text-xs text-silver mb-1">Nombre completo</label>
+              <input
+                id="booking-name"
+                type="text"
+                required
+                placeholder="Ej. Andrés Gómez"
+                class="w-full px-4 py-3 rounded-xl bg-obsidian border border-hairline text-bone text-sm placeholder:text-zinc-600 focus:outline-none focus:border-bone"
+              />
+            </div>
+
+            <div>
+              <label for="booking-phone" class="block text-xs text-silver mb-1">Teléfono WhatsApp</label>
+              <input
+                id="booking-phone"
+                type="tel"
+                required
+                placeholder="Ej. 3001234567"
+                class="w-full px-4 py-3 rounded-xl bg-obsidian border border-hairline text-bone text-sm placeholder:text-zinc-600 focus:outline-none focus:border-bone"
+              />
+            </div>
+
+            <div>
+              <label for="booking-notes" class="block text-xs text-silver mb-1">Preferencias o notas (opcional)</label>
+              <input
+                id="booking-notes"
+                type="text"
+                placeholder="Ej. Degradado medio, toalla caliente"
+                class="w-full px-4 py-3 rounded-xl bg-obsidian border border-hairline text-bone text-sm placeholder:text-zinc-600 focus:outline-none focus:border-bone"
+              />
+            </div>
+
+            <div
+              id="booking-cart-attach"
+              class="hidden p-3.5 rounded-xl bg-obsidian border border-zinc-700 space-y-2"
+            >
+              <label class="flex items-start gap-3 cursor-pointer">
+                <input
+                  id="include-cart-checkbox"
+                  type="checkbox"
+                  checked
+                  onchange="updateBookingTotalPreview()"
+                  class="mt-0.5 w-4 h-4 accent-white rounded"
+                />
+                <div class="text-xs">
+                  <span class="font-semibold text-white">Incluir productos de mi pedido en esta cita</span>
+                  <p id="booking-cart-summary" class="text-steel mt-0.5"></p>
+                </div>
+              </label>
+            </div>
+
+            <div class="pt-2 space-y-3">
+              <div class="flex items-center justify-between text-sm">
+                <span class="text-silver">Total estimado:</span>
+                <span id="booking-total-preview" class="text-lg font-bold text-white">--</span>
+              </div>
+              <button
+                id="booking-submit-btn"
+                type="submit"
+                class="w-full py-4 px-5 rounded-xl bg-bone text-obsidian font-bold text-sm uppercase tracking-[0.14em] hover:bg-white transition-all shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Confirmar Reserva y Generar Código
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Footer -->
+<footer class="border-t border-hairline bg-charcoal py-8 pb-28 md:pb-8">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-steel">
+    <div class="flex items-center gap-3.5">
+      <img
+        src="{{ settings.logo_image or '/static/images/logo-whitelion.png' }}"
+        alt="White Lion"
+        class="h-9 w-auto wl-logo-clean"
+      />
+      <span class="h-5 w-px bg-hairline"></span>
+      <span>Tradición · Disciplina · Estilo</span>
+    </div>
+    <div class="flex items-center gap-5">
+      <span>{{ settings.shop_address }}</span>
+      <a href="/admin" class="text-silver hover:text-white underline underline-offset-4">Panel Barbero</a>
+    </div>
+  </div>
+</footer>
+
+<!-- MOBILE FIXED BOTTOM APP BAR -->
+<nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-obsidian/95 backdrop-blur-xl border-t border-hairline px-2 py-1.5">
+  <div class="grid grid-cols-5 gap-1">
+    <a href="#inicio" class="flex flex-col items-center justify-center py-1.5 text-silver hover:text-white">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+      </svg>
+      <span class="text-[10px] mt-0.5">Inicio</span>
+    </a>
+    <a href="#catalogo" class="flex flex-col items-center justify-center py-1.5 text-silver hover:text-white">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+      </svg>
+      <span class="text-[10px] mt-0.5">Catálogo</span>
+    </a>
+    <a href="#reservar" class="flex flex-col items-center justify-center py-1.5 text-bone">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+      </svg>
+      <span class="text-[10px] mt-0.5 font-semibold">Reservar</span>
+    </a>
+    <button
+      type="button"
+      onclick="toggleCartDrawer(true)"
+      class="relative flex flex-col items-center justify-center py-1.5 text-silver hover:text-white"
+    >
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+      </svg>
+      <span
+        id="cart-badge-mobile"
+        class="absolute top-0.5 right-3 min-w-[16px] h-4 px-1 rounded-full bg-bone text-obsidian text-[10px] font-bold flex items-center justify-center"
+      >0</span>
+      <span class="text-[10px] mt-0.5">Pedido</span>
+    </button>
+    <a href="/admin" class="flex flex-col items-center justify-center py-1.5 text-silver hover:text-white">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+      </svg>
+      <span class="text-[10px] mt-0.5">Admin</span>
+    </a>
+  </div>
+</nav>
+
+<!-- SLIDE-OVER CART DRAWER -->
+<div id="cart-drawer" class="fixed inset-0 z-50 hidden">
+  <div onclick="toggleCartDrawer(false)" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+  <aside class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-charcoal border-l border-hairline flex flex-col shadow-2xl">
+    <div class="p-5 border-b border-hairline flex items-center justify-between">
+      <div>
+        <h3 class="font-display text-lg font-bold text-white">Tu Pedido White Lion</h3>
+        <p class="text-xs text-steel">Pide por WhatsApp o combínalo con tu cita</p>
+      </div>
+      <button
+        type="button"
+        onclick="toggleCartDrawer(false)"
+        class="p-2 rounded-lg border border-hairline text-silver hover:text-white"
+      >✕</button>
+    </div>
+
+    <div id="cart-items-list" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+
+    <div id="cart-footer" class="p-5 border-t border-hairline bg-obsidian/90 space-y-4">
+      <div class="flex items-center justify-between">
+        <span class="text-sm text-silver">Subtotal productos</span>
+        <span id="cart-total-display" class="text-xl font-bold text-white">$0 COP</span>
+      </div>
+
+      <form id="cart-order-form" onsubmit="submitProductOrder(event)" class="space-y-2.5">
+        <input
+          id="order-name"
+          type="text"
+          required
+          placeholder="Tu nombre completo"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-slatecard border border-hairline text-sm text-bone placeholder:text-zinc-500 focus:outline-none focus:border-bone"
+        />
+        <div class="grid grid-cols-2 gap-2">
+          <input
+            id="order-phone"
+            type="tel"
+            required
+            placeholder="WhatsApp (ej. 3001234567)"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slatecard border border-hairline text-sm text-bone placeholder:text-zinc-500 focus:outline-none focus:border-bone"
+          />
+          <select
+            id="order-delivery"
+            class="w-full px-3 py-2.5 rounded-xl bg-slatecard border border-hairline text-xs text-bone focus:outline-none focus:border-bone"
+          >
+            <option value="Recoger en Barbería">Recoger en Barbería</option>
+            <option value="Envío a Domicilio">Envío a Domicilio</option>
+          </select>
+        </div>
+        <input
+          id="order-notes"
+          type="text"
+          placeholder="Dirección o nota (opcional)"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-slatecard border border-hairline text-sm text-bone placeholder:text-zinc-500 focus:outline-none focus:border-bone"
+        />
+
+        <button
+          id="order-submit-btn"
+          type="submit"
+          class="w-full py-3.5 rounded-xl bg-bone text-obsidian font-bold text-xs uppercase tracking-[0.14em] hover:bg-white transition-all"
+        >
+          Finalizar Pedido y Enviar por WhatsApp
+        </button>
+      </form>
+
+      <button
+        type="button"
+        onclick="attachCartToBooking()"
+        class="w-full py-2.5 rounded-xl border border-hairline text-xs uppercase tracking-wider text-silver hover:text-white hover:border-zinc-500 transition-colors"
+      >
+        O combinar con una Cita de Barbería →
+      </button>
+    </div>
+  </aside>
+</div>
+
+<!-- RECEIPT / COMPROBANTE VISUAL MODAL -->
+<div id="receipt-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4">
+  <div onclick="closeReceiptModal()" class="absolute inset-0 bg-black/85 backdrop-blur-md"></div>
+  <div class="relative w-full max-w-md bg-slatecard border border-zinc-700 rounded-3xl shadow-2xl overflow-hidden animate-fade-in-up max-h-[92vh] flex flex-col">
+    <div class="bg-obsidian px-6 pt-6 pb-5 text-center border-b border-hairline relative">
+      <button
+        type="button"
+        onclick="closeReceiptModal()"
+        class="absolute top-4 right-4 w-8 h-8 rounded-full border border-hairline text-silver hover:text-white flex items-center justify-center text-sm"
+      >✕</button>
+      <img
+        src="{{ settings.logo_image or '/static/images/logo-whitelion.png' }}"
+        alt="White Lion"
+        class="h-14 w-auto wl-logo-clean mx-auto mb-3"
+      />
+      <p class="text-[10px] uppercase tracking-[0.26em] text-steel">Comprobante Oficial</p>
+      <div class="mt-2 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slatecard border border-zinc-600">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="receipt-code" class="font-display text-base font-bold text-white tracking-widest">WL-001</span>
+      </div>
+    </div>
+
+    <div id="receipt-body" class="p-6 space-y-4 overflow-y-auto text-sm"></div>
+
+    <div class="p-5 bg-obsidian border-t border-hairline space-y-2.5">
+      <a
+        id="receipt-whatsapp-btn"
+        href="#"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="w-full py-3.5 px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian font-bold text-sm flex items-center justify-center gap-2.5 transition-all shadow-lg shadow-emerald-500/20"
+      >
+        Confirmar por WhatsApp
+      </a>
+      <button
+        type="button"
+        onclick="closeReceiptModal()"
+        class="w-full py-2.5 rounded-xl border border-hairline text-xs uppercase tracking-wider text-silver hover:text-white"
+      >
+        Cerrar Comprobante
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- LOOKUP CODE MODAL -->
+<div id="lookup-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4">
+  <div onclick="closeLookupModal()" class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+  <div class="relative w-full max-w-sm bg-slatecard border border-hairline rounded-2xl p-6 space-y-4 animate-fade-in-up">
+    <div class="flex items-center justify-between">
+      <h3 class="font-display text-lg font-bold text-white">Consultar Código</h3>
+      <button type="button" onclick="closeLookupModal()" class="text-silver hover:text-white">✕</button>
+    </div>
+    <p class="text-xs text-steel">Ingresa tu código de turno (ej. <code class="text-bone">WL-001</code>) o pedido (ej. <code class="text-bone">WL-P001</code>).</p>
+    <form onsubmit="submitCodeLookup(event)" class="space-y-3">
+      <input
+        id="lookup-code-input"
+        type="text"
+        required
+        placeholder="WL-001"
+        class="w-full px-4 py-3 rounded-xl bg-obsidian border border-hairline text-bone uppercase tracking-widest text-center font-display focus:outline-none focus:border-bone"
+      />
+      <button
+        type="submit"
+        class="w-full py-3 rounded-xl bg-bone text-obsidian font-bold text-xs uppercase tracking-[0.14em] hover:bg-white"
+      >
+        Buscar Comprobante
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.WL_INITIAL_SERVICES = {{ services | tojson }};
+  window.WL_INITIAL_PRODUCTS = {{ products | tojson }};
+</script>
+<script src="/static/js/client.js"></script>
+{% endblock %}
