@@ -84,13 +84,13 @@
     </header>
 
     <!-- Mobile / Tablet Tab Switcher -->
-    <div class="lg:hidden border-b border-hairline bg-charcoal px-4 py-2 flex items-center gap-1.5 overflow-x-auto">
-      <button type="button" data-tab="agenda" onclick="switchAdminTab('agenda')" class="admin-nav-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-bone text-obsidian whitespace-nowrap">Tablero En Vivo</button>
-      <button type="button" data-tab="orders" onclick="switchAdminTab('orders')" class="admin-nav-btn px-3.5 py-2 rounded-lg text-xs text-silver whitespace-nowrap">Pedidos</button>
-      <button type="button" data-tab="services" onclick="switchAdminTab('services')" class="admin-nav-btn px-3.5 py-2 rounded-lg text-xs text-silver whitespace-nowrap">Servicios</button>
-      <button type="button" data-tab="products" onclick="switchAdminTab('products')" class="admin-nav-btn px-3.5 py-2 rounded-lg text-xs text-silver whitespace-nowrap">Productos</button>
-      <button type="button" data-tab="media" onclick="switchAdminTab('media')" class="admin-nav-btn px-3.5 py-2 rounded-lg text-xs text-silver whitespace-nowrap">Galería</button>
-      <button type="button" data-tab="settings" onclick="switchAdminTab('settings')" class="admin-nav-btn px-3.5 py-2 rounded-lg text-xs text-silver whitespace-nowrap">Configuración</button>
+    <div class="lg:hidden wl-touch-scroll border-b border-hairline bg-charcoal px-4 py-2 flex items-center gap-2 overflow-x-auto snap-x">
+      <button type="button" data-tab="agenda" onclick="switchAdminTab('agenda')" class="admin-nav-btn snap-start min-h-[48px] px-4 py-2 rounded-xl text-xs font-semibold bg-bone text-obsidian whitespace-nowrap">Tablero En Vivo</button>
+      <button type="button" data-tab="orders" onclick="switchAdminTab('orders')" class="admin-nav-btn snap-start min-h-[48px] px-4 py-2 rounded-xl text-xs text-silver whitespace-nowrap">Pedidos</button>
+      <button type="button" data-tab="services" onclick="switchAdminTab('services')" class="admin-nav-btn snap-start min-h-[48px] px-4 py-2 rounded-xl text-xs text-silver whitespace-nowrap">Servicios</button>
+      <button type="button" data-tab="products" onclick="switchAdminTab('products')" class="admin-nav-btn snap-start min-h-[48px] px-4 py-2 rounded-xl text-xs text-silver whitespace-nowrap">Productos</button>
+      <button type="button" data-tab="media" onclick="switchAdminTab('media')" class="admin-nav-btn snap-start min-h-[48px] px-4 py-2 rounded-xl text-xs text-silver whitespace-nowrap">Galería</button>
+      <button type="button" data-tab="settings" onclick="switchAdminTab('settings')" class="admin-nav-btn snap-start min-h-[48px] px-4 py-2 rounded-xl text-xs text-silver whitespace-nowrap">Configuración</button>
     </div>
 
     <div class="p-4 sm:p-6 lg:p-8 space-y-6 max-w-[1440px] w-full mx-auto">
@@ -130,10 +130,26 @@
           </span>
         </div>
 
+        <!-- Mobile 1-Hand Kanban Column Filter (< md) -->
+        <div class="md:hidden wl-touch-scroll flex items-center gap-2 overflow-x-auto pb-1 snap-x">
+          <button type="button" data-kcol="all" onclick="setMobileKanbanCol('all')" class="kanban-mobile-tab snap-start min-h-[48px] px-4 py-2 rounded-xl text-xs font-bold bg-bone text-obsidian whitespace-nowrap">
+            Todas
+          </button>
+          <button type="button" data-kcol="pending" onclick="setMobileKanbanCol('pending')" class="kanban-mobile-tab snap-start min-h-[48px] px-4 py-2 rounded-xl text-xs font-medium border border-hairline bg-slatecard text-silver whitespace-nowrap">
+            En Espera (<span id="kmt-pending">0</span>)
+          </button>
+          <button type="button" data-kcol="chair" onclick="setMobileKanbanCol('chair')" class="kanban-mobile-tab snap-start min-h-[48px] px-4 py-2 rounded-xl text-xs font-medium border border-hairline bg-slatecard text-amber-200 whitespace-nowrap">
+            En Silla (<span id="kmt-chair">0</span>)
+          </button>
+          <button type="button" data-kcol="done" onclick="setMobileKanbanCol('done')" class="kanban-mobile-tab snap-start min-h-[48px] px-4 py-2 rounded-xl text-xs font-medium border border-hairline bg-slatecard text-emerald-200 whitespace-nowrap">
+            Completados (<span id="kmt-done">0</span>)
+          </button>
+        </div>
+
         <!-- 3-Column Kanban Board -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
           <!-- Column 1: En Espera -->
-          <div class="rounded-2xl border border-hairline bg-charcoal/80 p-4 space-y-3">
+          <div id="kanban-wrap-pending" class="kanban-column-wrap rounded-2xl border border-hairline bg-charcoal/80 p-4 space-y-3">
             <div class="flex items-center justify-between pb-2 border-b border-hairline">
               <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-zinc-300"></span>
@@ -145,7 +161,7 @@
           </div>
 
           <!-- Column 2: En Silla / Atendiendo Ahora -->
-          <div class="rounded-2xl border border-amber-500/35 bg-charcoal/80 p-4 space-y-3">
+          <div id="kanban-wrap-chair" class="kanban-column-wrap rounded-2xl border border-amber-500/35 bg-charcoal/80 p-4 space-y-3">
             <div class="flex items-center justify-between pb-2 border-b border-hairline">
               <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
@@ -157,7 +173,7 @@
           </div>
 
           <!-- Column 3: Completados Hoy -->
-          <div class="rounded-2xl border border-emerald-500/35 bg-charcoal/80 p-4 space-y-3">
+          <div id="kanban-wrap-done" class="kanban-column-wrap rounded-2xl border border-emerald-500/35 bg-charcoal/80 p-4 space-y-3">
             <div class="flex items-center justify-between pb-2 border-b border-hairline">
               <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
@@ -180,18 +196,18 @@
               <div class="grid grid-cols-2 gap-2.5">
                 <div>
                   <label class="block text-[11px] text-silver mb-1">Inicio</label>
-                  <input id="block-start" type="time" value="13:00" required class="w-full px-3 py-2 rounded-xl bg-obsidian border border-hairline text-sm text-bone" />
+                  <input id="block-start" type="time" value="13:00" required class="w-full min-h-[48px] px-3 py-2 rounded-xl bg-obsidian border border-hairline text-base text-bone" />
                 </div>
                 <div>
                   <label class="block text-[11px] text-silver mb-1">Fin</label>
-                  <input id="block-end" type="time" value="14:00" required class="w-full px-3 py-2 rounded-xl bg-obsidian border border-hairline text-sm text-bone" />
+                  <input id="block-end" type="time" value="14:00" required class="w-full min-h-[48px] px-3 py-2 rounded-xl bg-obsidian border border-hairline text-base text-bone" />
                 </div>
               </div>
               <div>
                 <label class="block text-[11px] text-silver mb-1">Motivo</label>
-                <input id="block-reason" type="text" value="Almuerzo / Descanso" required class="w-full px-3 py-2 rounded-xl bg-obsidian border border-hairline text-sm text-bone" />
+                <input id="block-reason" type="text" inputmode="text" autocapitalize="sentences" value="Almuerzo / Descanso" required class="w-full min-h-[48px] px-3 py-2 rounded-xl bg-obsidian border border-hairline text-base text-bone" />
               </div>
-              <button type="submit" class="w-full py-2.5 rounded-xl bg-bone text-obsidian font-bold text-xs uppercase tracking-wider hover:bg-white">
+              <button type="submit" class="w-full min-h-[48px] py-2.5 rounded-xl bg-bone text-obsidian font-bold text-xs uppercase tracking-wider hover:bg-white">
                 Bloquear Horario
               </button>
             </form>
@@ -305,31 +321,31 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label class="block text-xs text-silver mb-1">WhatsApp Oficial (ej. 573000000000)</label>
-                <input id="set-whatsapp" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-sm text-bone" />
+                <input id="set-whatsapp" type="tel" inputmode="numeric" pattern="[0-9]*" autocomplete="tel" required class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-base text-bone" />
               </div>
               <div>
                 <label class="block text-xs text-silver mb-1">Nombre del Negocio</label>
-                <input id="set-shop-name" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-sm text-bone" />
+                <input id="set-shop-name" type="text" inputmode="text" autocapitalize="words" required class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-base text-bone" />
               </div>
             </div>
 
             <div>
               <label class="block text-xs text-silver mb-1">Ubicación / Subtítulo de Sede</label>
-              <input id="set-shop-address" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-sm text-bone" />
+              <input id="set-shop-address" type="text" inputmode="text" autocapitalize="sentences" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-base text-bone" />
             </div>
 
-            <div class="grid grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label class="block text-xs text-silver mb-1">Apertura</label>
-                <input id="set-open-hour" type="time" required class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-sm text-bone" />
+                <input id="set-open-hour" type="time" required class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-base text-bone" />
               </div>
               <div>
                 <label class="block text-xs text-silver mb-1">Cierre</label>
-                <input id="set-close-hour" type="time" required class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-sm text-bone" />
+                <input id="set-close-hour" type="time" required class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-base text-bone" />
               </div>
               <div>
                 <label class="block text-xs text-silver mb-1">Intervalo (min)</label>
-                <select id="set-step" class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-hairline text-sm text-bone">
+                <select id="set-step" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-base text-bone">
                   <option value="15">15 min</option>
                   <option value="30">30 min</option>
                   <option value="45">45 min</option>
@@ -340,10 +356,10 @@
 
             <div>
               <label class="block text-xs text-silver mb-1">Cambiar PIN Administrativo (dejar vacío para mantener el actual)</label>
-              <input id="set-new-pin" type="password" inputmode="numeric" minlength="4" maxlength="12" placeholder="Nuevo PIN (mínimo 4 dígitos)" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-sm text-bone" />
+              <input id="set-new-pin" type="tel" inputmode="numeric" pattern="[0-9]*" minlength="4" maxlength="12" placeholder="Nuevo PIN (mínimo 4 dígitos)" class="wl-pin-masked w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-base text-bone" />
             </div>
 
-            <button type="submit" class="px-6 py-3 rounded-xl bg-bone text-obsidian font-bold text-xs uppercase tracking-[0.14em] hover:bg-white">
+            <button type="submit" class="w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-xl bg-bone text-obsidian font-bold text-xs uppercase tracking-[0.14em] hover:bg-white">
               Guardar Configuración
             </button>
           </form>
@@ -365,40 +381,40 @@
       <input type="hidden" id="svc-id" />
       <div>
         <label class="block text-xs text-silver mb-1">Nombre del servicio</label>
-        <input id="svc-name" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-sm text-bone" />
+        <input id="svc-name" type="text" inputmode="text" autocapitalize="words" required class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-base text-bone" />
       </div>
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label class="block text-xs text-silver mb-1">Precio (COP)</label>
-          <input id="svc-price" type="number" min="1000" step="500" required class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-sm text-bone" />
+          <input id="svc-price" type="tel" inputmode="numeric" pattern="[0-9]*" required class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-base text-bone" />
         </div>
         <div>
           <label class="block text-xs text-silver mb-1">Duración (min)</label>
-          <input id="svc-duration" type="number" min="10" max="240" step="5" required class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-sm text-bone" />
+          <input id="svc-duration" type="tel" inputmode="numeric" pattern="[0-9]*" required class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-base text-bone" />
         </div>
       </div>
-      <div class="grid grid-cols-2 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label class="block text-xs text-silver mb-1">Categoría</label>
-          <select id="svc-category" class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-hairline text-sm text-bone">
+          <select id="svc-category" class="w-full min-h-[48px] px-3 py-2.5 rounded-xl bg-obsidian border border-hairline text-base text-bone">
             <option value="Cortes y Estilos">Cortes y Estilos</option>
             <option value="Barba y Afeitado">Barba y Afeitado</option>
           </select>
         </div>
         <div>
           <label class="block text-xs text-silver mb-1">Imagen</label>
-          <select id="svc-image" class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-hairline text-sm text-bone"></select>
+          <select id="svc-image" class="w-full min-h-[48px] px-3 py-2.5 rounded-xl bg-obsidian border border-hairline text-base text-bone"></select>
         </div>
       </div>
       <div>
         <label class="block text-xs text-silver mb-1">Descripción</label>
-        <textarea id="svc-desc" rows="2" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-sm text-bone"></textarea>
+        <textarea id="svc-desc" inputmode="text" autocapitalize="sentences" rows="2" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-base text-bone"></textarea>
       </div>
-      <label class="flex items-center gap-2 text-xs text-silver cursor-pointer">
-        <input id="svc-active" type="checkbox" checked class="w-4 h-4 accent-white" />
+      <label class="flex items-center gap-2.5 min-h-[44px] text-xs text-silver cursor-pointer">
+        <input id="svc-active" type="checkbox" checked class="w-5 h-5 accent-white" />
         Servicio visible para clientes
       </label>
-      <button type="submit" class="w-full py-3 rounded-xl bg-bone text-obsidian font-bold text-xs uppercase tracking-wider hover:bg-white">
+      <button type="submit" class="w-full min-h-[48px] py-3 rounded-xl bg-bone text-obsidian font-bold text-xs uppercase tracking-wider hover:bg-white">
         Guardar Servicio
       </button>
     </form>
@@ -411,50 +427,50 @@
   <div class="relative w-full max-w-md bg-slatecard border border-hairline rounded-2xl p-6 space-y-4 max-h-[92vh] overflow-y-auto">
     <div class="flex items-center justify-between">
       <h3 id="product-modal-title" class="font-display text-lg font-bold text-white">Producto</h3>
-      <button type="button" onclick="closeProductModal()" class="text-silver hover:text-white">✕</button>
+      <button type="button" onclick="closeProductModal()" class="min-w-[44px] min-h-[44px] text-silver hover:text-white">✕</button>
     </div>
     <form onsubmit="saveProduct(event)" class="space-y-3">
       <input type="hidden" id="prod-id" />
       <div>
         <label class="block text-xs text-silver mb-1">Nombre del producto</label>
-        <input id="prod-name" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-sm text-bone" />
+        <input id="prod-name" type="text" inputmode="text" autocapitalize="words" required class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-base text-bone" />
       </div>
       <div>
         <label class="block text-xs text-silver mb-1">Subtítulo / Beneficios</label>
-        <input id="prod-subtitle" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-sm text-bone" />
+        <input id="prod-subtitle" type="text" inputmode="text" autocapitalize="sentences" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-base text-bone" />
       </div>
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label class="block text-xs text-silver mb-1">Precio (COP)</label>
-          <input id="prod-price" type="number" min="1000" step="500" required class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-sm text-bone" />
+          <input id="prod-price" type="tel" inputmode="numeric" pattern="[0-9]*" required class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-base text-bone" />
         </div>
         <div>
           <label class="block text-xs text-silver mb-1">Stock disponible</label>
-          <input id="prod-stock" type="number" min="0" required class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-sm text-bone" />
+          <input id="prod-stock" type="tel" inputmode="numeric" pattern="[0-9]*" required class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-base text-bone" />
         </div>
       </div>
-      <div class="grid grid-cols-2 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label class="block text-xs text-silver mb-1">Categoría</label>
-          <select id="prod-category" class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-hairline text-sm text-bone">
+          <select id="prod-category" class="w-full min-h-[48px] px-3 py-2.5 rounded-xl bg-obsidian border border-hairline text-base text-bone">
             <option value="Productos Capilares">Productos Capilares</option>
             <option value="Gorras y Accesorios">Gorras y Accesorios</option>
           </select>
         </div>
         <div>
           <label class="block text-xs text-silver mb-1">Imagen</label>
-          <select id="prod-image" class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-hairline text-sm text-bone"></select>
+          <select id="prod-image" class="w-full min-h-[48px] px-3 py-2.5 rounded-xl bg-obsidian border border-hairline text-base text-bone"></select>
         </div>
       </div>
       <div>
         <label class="block text-xs text-silver mb-1">Descripción</label>
-        <textarea id="prod-desc" rows="2" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-sm text-bone"></textarea>
+        <textarea id="prod-desc" inputmode="text" autocapitalize="sentences" rows="2" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-hairline text-base text-bone"></textarea>
       </div>
-      <label class="flex items-center gap-2 text-xs text-silver cursor-pointer">
-        <input id="prod-active" type="checkbox" checked class="w-4 h-4 accent-white" />
+      <label class="flex items-center gap-2.5 min-h-[44px] text-xs text-silver cursor-pointer">
+        <input id="prod-active" type="checkbox" checked class="w-5 h-5 accent-white" />
         Producto visible en tienda
       </label>
-      <button type="submit" class="w-full py-3 rounded-xl bg-bone text-obsidian font-bold text-xs uppercase tracking-wider hover:bg-white">
+      <button type="submit" class="w-full min-h-[48px] py-3 rounded-xl bg-bone text-obsidian font-bold text-xs uppercase tracking-wider hover:bg-white">
         Guardar Producto
       </button>
     </form>

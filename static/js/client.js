@@ -165,7 +165,7 @@ window.loadAvailableSlots = async function () {
       btn.type = 'button';
       btn.dataset.start = slot.start;
       btn.className =
-        'slot-btn py-2.5 px-2 rounded-xl border border-hairline bg-obsidian text-xs font-medium text-silver hover:border-bone hover:text-white transition-all';
+        'slot-btn min-h-[48px] py-2.5 px-2 rounded-xl border border-hairline bg-obsidian text-xs font-medium text-silver hover:border-bone hover:text-white transition-all';
       btn.textContent = slot.label;
       btn.onclick = () => selectSlot(slot.start, btn);
       grid.appendChild(btn);

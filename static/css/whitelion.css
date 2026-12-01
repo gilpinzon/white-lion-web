@@ -13,6 +13,7 @@ html {
   scroll-behavior: smooth;
   background-color: #0a0a0a;
   color: #f4f4f0;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -20,6 +21,32 @@ body {
   background-color: #0a0a0a;
   color: #f4f4f0;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Prevent iOS Safari auto-zoom on form focus (requires >= 16px) */
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+select,
+textarea {
+  font-size: 16px !important;
+}
+
+/* Mask numeric PIN inputs while keeping native numeric keypad (type="tel") */
+.wl-pin-masked {
+  -webkit-text-security: disc;
+  text-security: disc;
+}
+
+/* iPhone / notched mobile bottom safe area */
+.wl-safe-bottom {
+  padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+.wl-touch-scroll {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.wl-touch-scroll::-webkit-scrollbar {
+  display: none;
 }
 
 .font-display {

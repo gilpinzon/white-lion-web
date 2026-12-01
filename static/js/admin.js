@@ -3,6 +3,30 @@
 const adminState = {
   overview: null,
   activeTab: 'agenda',
+  mobileKanbanCol: 'all',
+};
+
+window.setMobileKanbanCol = function (col) {
+  adminState.mobileKanbanCol = col;
+  document.querySelectorAll('.kanban-mobile-tab').forEach((btn) => {
+    const isActive = btn.dataset.kcol === col;
+    btn.classList.toggle('bg-bone', isActive);
+    btn.classList.toggle('text-obsidian', isActive);
+    btn.classList.toggle('font-bold', isActive);
+    btn.classList.toggle('bg-slatecard', !isActive);
+    btn.classList.toggle('border', !isActive);
+    btn.classList.toggle('border-hairline', !isActive);
+  });
+
+  ['pending', 'chair', 'done'].forEach((key) => {
+    const wrap = document.getElementById(`kanban-wrap-${key}`);
+    if (!wrap) return;
+    if (col === 'all' || col === key) {
+      wrap.classList.remove('hidden', 'md:block');
+    } else {
+      wrap.classList.add('hidden', 'md:block');
+    }
+  });
 };
 
 function escapeHtml(str) {
@@ -102,7 +126,7 @@ function renderKanbanCard(a) {
       <button
         type="button"
         onclick="updateAppointmentStatus(${a.id}, 'En atención')"
-        class="w-full py-2.5 px-3 rounded-xl bg-bone text-obsidian font-bold text-xs uppercase tracking-wider hover:bg-white transition-colors"
+        class="w-full min-h-[48px] py-2.5 px-3 rounded-xl bg-bone text-obsidian font-bold text-xs uppercase tracking-wider hover:bg-white transition-colors"
       >
         Pasar a Silla →
       </button>
@@ -112,14 +136,14 @@ function renderKanbanCard(a) {
       <button
         type="button"
         onclick="updateAppointmentStatus(${a.id}, 'Completado')"
-        class="w-full py-2.5 px-3 rounded-xl bg-emerald-500 text-obsidian font-bold text-xs uppercase tracking-wider hover:bg-emerald-400 transition-colors"
+        class="w-full min-h-[48px] py-2.5 px-3 rounded-xl bg-emerald-500 text-obsidian font-bold text-xs uppercase tracking-wider hover:bg-emerald-400 transition-colors"
       >
         Finalizar y Cobrar ✓
       </button>
     `;
   } else if (a.status === 'Completado') {
     primaryAction = `
-      <div class="text-center py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-semibold text-emerald-300">
+      <div class="min-h-[44px] flex items-center justify-center py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-semibold text-emerald-300">
         ✓ Cobrado (${window.formatCOP(a.service_price_cop)})
       </div>
     `;
@@ -142,20 +166,20 @@ function renderKanbanCard(a) {
         ${a.linked_order_code ? `<p class="text-[11px] text-amber-300">Incluye pedido ${escapeHtml(a.linked_order_code)}</p>` : ''}
       </div>
 
-      <div class="space-y-2 pt-1">
+      <div class="space-y-2.5 pt-1">
         ${primaryAction}
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2.5">
           <a
             href="${a.whatsapp_call_url}"
             target="_blank"
             rel="noopener noreferrer"
-            class="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25 text-[11px] font-semibold"
+            class="flex-1 min-h-[48px] inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25 text-xs font-semibold text-center"
           >
             Llamar / Avisar que ya sigue ↗
           </a>
           ${
             a.status !== 'Cancelado' && a.status !== 'Completado'
-              ? `<button type="button" onclick="updateAppointmentStatus(${a.id}, 'Cancelado')" title="Cancelar turno" class="px-2.5 py-2 rounded-xl border border-hairline text-[11px] text-red-300 hover:border-red-500/60">✕</button>`
+              ? `<button type="button" onclick="updateAppointmentStatus(${a.id}, 'Cancelado')" title="Cancelar turno" class="min-w-[48px] min-h-[48px] px-2.5 py-2 rounded-xl border border-hairline text-xs text-red-300 hover:border-red-500/60">✕</button>`
               : ''
           }
         </div>
@@ -176,6 +200,12 @@ function renderKanbanBoard(appointments, dateStr) {
   document.getElementById('kanban-count-pending').textContent = pending.length;
   document.getElementById('kanban-count-chair').textContent = inChair.length;
   document.getElementById('kanban-count-done').textContent = done.length;
+  const kmtP = document.getElementById('kmt-pending');
+  const kmtC = document.getElementById('kmt-chair');
+  const kmtD = document.getElementById('kmt-done');
+  if (kmtP) kmtP.textContent = pending.length;
+  if (kmtC) kmtC.textContent = inChair.length;
+  if (kmtD) kmtD.textContent = done.length;
 
   const emptyCol = (msg) =>
     `<div class="p-6 rounded-xl border border-dashed border-hairline text-center text-xs text-steel">${msg}</div>`;
@@ -440,10 +470,16 @@ window.closeServiceModal = function () {
 window.saveService = async function (event) {
   event.preventDefault();
   const id = document.getElementById('svc-id').value;
+  const priceCop = parseInt(String(document.getElementById('svc-price').value).replace(/\D/g, ''), 10);
+  const durationMin = parseInt(String(document.getElementById('svc-duration').value).replace(/\D/g, ''), 10);
+  if (!priceCop || priceCop < 1000 || !durationMin || durationMin < 10) {
+    window.showToast('Verifica el precio (mín. 1000) y duración (mín. 10 min).', 'error');
+    return;
+  }
   const payload = {
     name: document.getElementById('svc-name').value.trim(),
-    price_cop: Number(document.getElementById('svc-price').value),
-    duration_min: Number(document.getElementById('svc-duration').value),
+    price_cop: priceCop,
+    duration_min: durationMin,
     category: document.getElementById('svc-category').value,
     image_url: document.getElementById('svc-image').value,
     description: document.getElementById('svc-desc').value.trim(),
@@ -533,11 +569,18 @@ window.closeProductModal = function () {
 window.saveProduct = async function (event) {
   event.preventDefault();
   const id = document.getElementById('prod-id').value;
+  const priceCop = parseInt(String(document.getElementById('prod-price').value).replace(/\D/g, ''), 10);
+  const stockRaw = String(document.getElementById('prod-stock').value).replace(/\D/g, '');
+  const stockQty = stockRaw === '' ? NaN : parseInt(stockRaw, 10);
+  if (!priceCop || priceCop < 1000 || Number.isNaN(stockQty)) {
+    window.showToast('Verifica el precio y stock del producto.', 'error');
+    return;
+  }
   const payload = {
     name: document.getElementById('prod-name').value.trim(),
     subtitle: document.getElementById('prod-subtitle').value.trim(),
-    price_cop: Number(document.getElementById('prod-price').value),
-    stock: Number(document.getElementById('prod-stock').value),
+    price_cop: priceCop,
+    stock: stockQty,
     category: document.getElementById('prod-category').value,
     image_url: document.getElementById('prod-image').value,
     image_position: '50% 50%',
